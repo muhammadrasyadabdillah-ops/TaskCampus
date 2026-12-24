@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskCampus - Pengingat Tugas Kuliah</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app">
+
+    <!-- Overlay untuk menu HP -->
+    <button class="sidebar-overlay" id="sidebarOverlay"
+      aria-label="Tutup menu"></button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">T</div>
+        <h2>TaskCampus</h2>
+        <button class="close-menu" id="closeMenuBtn"
+          aria-label="Tutup menu">×</button>
+      </div>
+
+      <p class="menu-label">MENU UTAMA</p>
+
+      <nav>
+        <a href="#dashboard" class="nav-link active">
+          <span>▦</span> Dashboard
+        </a>
+
+        <a href="#daftar-tugas" class="nav-link">
+          <span>☷</span> Tugas Saya
+        </a>
+
+        <a href="#kalender" class="nav-link">
+          <span>▦</span> Kalender
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="help-box">
+          <div class="help-icon">✦</div>
+          <strong>Tetap produktif!</strong>
+          <p>Selesaikan tugasmu satu per satu.</p>
+        </div>
+
+        <p class="sidebar-footer">TaskCampus © 2026</p>
+      </div>
+    </aside>
+
+    <!-- Konten utama -->
+    <main class="main-content" id="dashboard">
+
+      <header class="topbar">
+
+        <!-- Dark Mode -->
+         <button id="themeToggle" class="theme-toggle" aria-label="Ganti tema">
+            🌙
+         </button>
+
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle"
+            aria-label="Buka menu" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+
+          <div>
+            <p class="greeting">SELAMAT DATANG</p>
+            <h1>Dashboard</h1>
+            <p class="subtitle">
+              Pantau dan kelola tugas kuliahmu di sini.
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-date" id="todayText"></div>
+
+      </header>
+
+      <!-- Ringkasan -->
+      <section class="stats">
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <span>Total Tugas</span>
+            <span class="stat-icon blue">☷</span>
+          </div>
+          <h2 id="totalTasks">0</h2>
+          <p>Semua tugas</p>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <span>Belum Selesai</span>
+            <span class="stat-icon orange">◷</span>
+          </div>
+          <h2 id="pendingTasks">0</h2>
+          <p>Perlu dikerjakan</p>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <span>Tugas Selesai</span>
+            <span class="stat-icon green">✓</span>
+          </div>
+          <h2 id="completedTasks">0</h2>
+          <p>Berhasil diselesaikan</p>
+        </div>
+
+      </section>
+
+      <!-- Daftar tugas dan kalender -->
+      <section class="content-grid">
+
+        <div class="task-panel" id="daftar-tugas">
+
+          <div class="section-heading">
+            <div>
+              <h2>Daftar Tugas</h2>
+              <p>Kelola semua tugas perkuliahanmu.</p>
+            </div>
+
+            <button class="add-button" id="showFormBtn">
+              + Tambah Tugas
+            </button>
+          </div>
+
+          <!-- Form tambah tugas -->
+          <form id="taskForm" class="task-form hidden">
+
+            <h3>Tambah Tugas Baru</h3>
+
+            <label for="taskName">Nama tugas</label>
+            <input type="text" id="taskName"
+              placeholder="Contoh: Membuat makalah" required>
+
+            <label for="courseName">Mata kuliah</label>
+            <input type="text" id="courseName"
+              placeholder="Contoh: Pemrograman Web" required>
+
+            <label for="taskDeadline">Deadline</label>
+            <input type="date" id="taskDeadline" required>
+
+            <div class="form-actions">
+              <button type="button" class="cancel-button"
+                id="cancelBtn">Batal</button>
+
+              <button type="submit" class="add-button">
+                Simpan Tugas
+              </button>
+            </div>
+
+          </form>
+
+          <!-- Pencarian -->
+          <div class="task-toolbar">
+            <h3>Tugas Terbaru</h3>
+            <input type="search" id="searchInput"
+              placeholder="Cari tugas...">
+          </div>
+
+          <!-- Daftar tugas -->
+          <div id="taskList" class="task-list"></div>
+
+        </div>
+
+        <!-- Kalender -->
+        <aside class="calendar-panel" id="kalender">
+
+          <h2>Kalender</h2>
+          <p class="calendar-subtitle">Tanggal hari ini</p>
+
+          <div class="calendar-date">
+            <span id="calendarDay"></span>
+
+            <div>
+              <strong id="calendarMonth"></strong>
+              <p id="calendarYear"></p>
+            </div>
+          </div>
+
+          <div class="calendar-note">
+            <span>✦</span>
+            <p>
+              Jangan lupa periksa deadline tugasmu agar tidak terlambat.
+            </p>
+          </div>
+
+        </aside>
+
+      </section>
+
+      <footer class="main-footer">
+        TaskCampus — Bantu atur tugas, raih prestasi.
+      </footer>
+
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
