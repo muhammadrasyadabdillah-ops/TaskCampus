@@ -943,3 +943,103 @@ body.dark-mode .calendar-note span {
 body.dark-mode .task-info {
     color: #cbd5e1;
 }
+
+/* Fitur Prioritas, Catatan, Dan Edit */
+.task-form select,
+.task-form textarea{
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #e1e6ef;
+  border-radius: 7px;
+  outline: none;
+  font-size: 13px;
+  font-family: inherit;
+  background: white;
+  color: #202b3c;
+  resize: vertical;
+}
+
+.task-form select:focus,
+.task-form textarea:focus{
+  border-color: #2864e8;
+}
+
+.task-priority{
+  display: inline-block;
+  width: fit-content;
+  margin-top: 7px;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.task-notes {
+  margin-top: 7px;
+  color: #778397;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.task-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.edit-button,
+.delete-button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 5px;
+  font-size: 17px;
+}
+
+.edit-button {
+  color: #2864e8;
+}
+
+.edit-button:hover {
+  color: #174fc8;
+}
+
+body.dark-mode .task-priority.priority-high {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+}
+
+body.dark-mode .task-priority.priority-medium {
+  background: rgba(249, 115, 22, 0.15);
+  color: #fb923c;
+}
+
+body.dark-mode .task-priority.priority-low {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+}
+
+body.dark-mode .task-notes {
+  color: #94a3b8;
+}
+
+body.dark-mode .task-form select,
+body.dark-mode .task-form textarea {
+  background: #111827;
+  color: #f1f5f9;
+  border-color: #374151;
+}
+
+@media (max-width: 650px) {
+  .task-actions {
+    margin-left: auto;
+  }
+
+  .task-form select,
+  .task-form textarea {
+    font-size: 14px;
+    min-height: 43px;
+  }
+}

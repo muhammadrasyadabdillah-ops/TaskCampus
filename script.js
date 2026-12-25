@@ -1,10 +1,18 @@
-
-// MENGAMBIL ELEMEN HTML
+// Mengambil Elemen HTML
 const taskForm = document.getElementById("taskForm");
 const showFormBtn = document.getElementById("showFormBtn");
 const cancelBtn = document.getElementById("cancelBtn");
 const taskList = document.getElementById("taskList");
 const searchInput = document.getElementById("searchInput");
+
+const taskName = document.getElementById("taskName");
+const courseName = document.getElementById("courseName");
+const taskDeadline = document.getElementById("taskDeadline");
+const taskPriority = document.getElementById("taskPriority");
+const taskNotes = document.getElementById("taskNotes");
+
+const formTitle = document.getElementById("formTitle");
+const submitTaskBtn = document.getElementById("submitTaskBtn");
 
 const sidebar = document.getElementById("sidebar");
 const menuToggle = document.getElementById("menuToggle");
@@ -13,16 +21,30 @@ const sidebarOverlay = document.getElementById("sidebarOverlay");
 
 const navLinks = document.querySelectorAll(".nav-link");
 
-// MENGAMBIL DATA DARI LOCAL STORAGE
+// Mengambil data localStorage
 let tasks = [];
+let editingTaskId = null;
 
 try {
-  tasks = JSON.parse(localStorage.getItem("taskCampus")) || [];
+  const savedTasks = JSON.parse(localStorage.getItem("taskCampus"));
+
+  if (Array.isArray(savedTasks)) {
+    tasks = savedTasks;
+  }
 } catch (error) {
   tasks = [];
 }
 
-// MENU HAMBURGER
+// Menyesuaikan data tugas lama
+// agar tetap bisa digunakan dengan fitur baru.
+
+tasks = tasks.map(task => ({
+  ...task,
+  done: Boolean(task.done),
+  priority: task.priority || "medium",
+  notes: task.notes || ""
+}));
+// Menu
 function openMenu() {
   sidebar.classList.add("open");
   sidebarOverlay.classList.add("show");
@@ -41,7 +63,6 @@ menuToggle.addEventListener("click", openMenu);
 closeMenuBtn.addEventListener("click", closeMenu);
 sidebarOverlay.addEventListener("click", closeMenu);
 
-// Menutup menu dengan tombol Escape
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
     closeMenu();
@@ -56,8 +77,7 @@ navLinks.forEach(link => {
     closeMenu();
   });
 });
-
-// MENAMPILKAN TANGGAL HARI INI
+// Menampilan tanggal hari ini
 function showDate() {
   const now = new Date();
 
@@ -80,8 +100,7 @@ function showDate() {
   document.getElementById("calendarYear").textContent =
     now.getFullYear();
 }
-
-// MENYIMPAN DATA TUGAS
+// Menyimpan data
 function saveTasks() {
   try {
     localStorage.setItem("taskCampus", JSON.stringify(tasks));
@@ -89,25 +108,42 @@ function saveTasks() {
     alert("Data gagal disimpan. Periksa penyimpanan browser kamu.");
   }
 }
-
-// MENGUBAH FORMAT TANGGAL
+// Format Tanggal
 function formatDate(date) {
-  return new Date(date + "T00:00:00").toLocaleDateString("id-ID", {
+  if (!date) return "-";
+
+  const dateObject = new Date(date + "T00:00:00");
+
+  if (Number.isNaN(dateObject.getTime())) {
+    return "-";
+  }
+
+  return dateObject.toLocaleDateString("id-ID", {
     day: "numeric",
     month: "short",
     year: "numeric"
   });
 }
+// Label
+function getPriorityLabel(priority) {
+  const priorities = {
+    high: "Prioritas Tinggi",
+    medium: "Prioritas Sedang",
+    low: "Prioritas Rendah"
+  };
 
-// MENAMPILKAN TUGAS
+  return priorities[priority] || "Prioritas Sedang";
+}
+// Menampilkan Tugas
 function renderTasks() {
   taskList.innerHTML = "";
 
   const keyword = searchInput.value.toLowerCase().trim();
 
   const filteredTasks = tasks.filter(task =>
-    task.name.toLowerCase().includes(keyword) ||
-    task.course.toLowerCase().includes(keyword)
+    (task.name || "").toLowerCase().includes(keyword) ||
+    (task.course || "").toLowerCase().includes(keyword) ||
+    (task.notes || "").toLowerCase().includes(keyword)
   );
 
   // Menghitung jumlah tugas
@@ -157,15 +193,35 @@ function renderTasks() {
       ? "task-info completed"
       : "task-info";
 
-    const taskName = document.createElement("h4");
-    taskName.textContent = task.name;
+    const name = document.createElement("h4");
+    name.textContent = task.name;
 
-    const taskDetail = document.createElement("p");
-    taskDetail.textContent =
+    const detail = document.createElement("p");
+    detail.textContent =
       task.course + " • Deadline: " + formatDate(task.deadline);
 
-    info.appendChild(taskName);
-    info.appendChild(taskDetail);
+    // Label prioritas
+    const priority = document.createElement("span");
+
+    const priorityValue = ["high", "medium", "low"].includes(task.priority)
+      ? task.priority
+      : "medium";
+
+    priority.className = "task-priority priority-" + priorityValue;
+    priority.textContent = getPriorityLabel(priorityValue);
+
+    info.appendChild(name);
+    info.appendChild(detail);
+    info.appendChild(priority);
+
+    // Catatan tugas
+    if (task.notes) {
+      const notes = document.createElement("p");
+      notes.className = "task-notes";
+      notes.textContent = "Catatan: " + task.notes;
+
+      info.appendChild(notes);
+    }
 
     // Status tugas
     const status = document.createElement("span");
@@ -177,6 +233,22 @@ function renderTasks() {
     status.textContent = task.done
       ? "Selesai"
       : "Belum selesai";
+
+    // Area tombol edit dan hapus
+    const actions = document.createElement("div");
+    actions.className = "task-actions";
+
+    // Tombol edit
+    const editBtn = document.createElement("button");
+
+    editBtn.className = "edit-button";
+    editBtn.textContent = "✎";
+    editBtn.title = "Edit tugas";
+    editBtn.setAttribute("aria-label", "Edit tugas");
+
+    editBtn.addEventListener("click", () => {
+      editTask(task.id);
+    });
 
     // Tombol hapus
     const deleteBtn = document.createElement("button");
@@ -198,98 +270,172 @@ function renderTasks() {
       }
     });
 
+    actions.appendChild(editBtn);
+    actions.appendChild(deleteBtn);
+
     item.appendChild(checkbox);
     item.appendChild(info);
     item.appendChild(status);
-    item.appendChild(deleteBtn);
+    item.appendChild(actions);
 
     taskList.appendChild(item);
   });
 }
+// Membuka Form
+function openAddForm() {
+  editingTaskId = null;
 
-// MEMBUKA FORM TAMBAH TUGAS
-showFormBtn.addEventListener("click", () => {
+  taskForm.reset();
+
+  formTitle.textContent = "Tambah Tugas Baru";
+  submitTaskBtn.textContent = "Simpan Tugas";
+
+  taskPriority.value = "medium";
+
   taskForm.classList.remove("hidden");
 
-  document.getElementById("taskName").focus();
+  taskName.focus();
 
   taskForm.scrollIntoView({
     behavior: "smooth",
     block: "center"
   });
-});
+}
+
+showFormBtn.addEventListener("click", openAddForm);
+// Fitur edit Tugas
+function editTask(id) {
+  const task = tasks.find(item => item.id === id);
+
+  if (!task) return;
+
+  editingTaskId = id;
+
+  taskName.value = task.name;
+  courseName.value = task.course;
+  taskDeadline.value = task.deadline;
+  taskPriority.value = task.priority || "medium";
+  taskNotes.value = task.notes || "";
+
+  formTitle.textContent = "Edit Tugas";
+  submitTaskBtn.textContent = "Simpan Perubahan";
+
+  taskForm.classList.remove("hidden");
+
+  taskForm.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+
+  taskName.focus();
+}
 
 // MENUTUP FORM
+
 cancelBtn.addEventListener("click", () => {
-  taskForm.classList.add("hidden");
+  editingTaskId = null;
+
   taskForm.reset();
+  taskForm.classList.add("hidden");
+
+  formTitle.textContent = "Tambah Tugas Baru";
+  submitTaskBtn.textContent = "Simpan Tugas";
 });
 
-// MENAMBAHKAN TUGAS BARU
+// MENAMBAHKAN DAN MENGEDIT TUGAS
+
 taskForm.addEventListener("submit", event => {
   event.preventDefault();
 
-  const name = document.getElementById("taskName").value.trim();
-  const course = document.getElementById("courseName").value.trim();
-  const deadline = document.getElementById("taskDeadline").value;
+  const name = taskName.value.trim();
+  const course = courseName.value.trim();
+  const deadline = taskDeadline.value;
+  const priority = taskPriority.value;
+  const notes = taskNotes.value.trim();
 
   if (!name || !course || !deadline) {
     alert("Mohon lengkapi semua data tugas.");
     return;
   }
 
-  const newTask = {
-    id: Date.now(),
-    name: name,
-    course: course,
-    deadline: deadline,
-    done: false
-  };
+  if (!["high", "medium", "low"].includes(priority)) {
+    alert("Pilih prioritas tugas yang benar.");
+    return;
+  }
 
-  tasks.push(newTask);
+  // Jika sedang mengedit tugas
+  if (editingTaskId !== null) {
+    const task = tasks.find(item => item.id === editingTaskId);
+
+    if (!task) return;
+
+    task.name = name;
+    task.course = course;
+    task.deadline = deadline;
+    task.priority = priority;
+    task.notes = notes;
+
+    alert("Tugas berhasil diperbarui!");
+  }
+
+  // Jika menambahkan tugas baru
+  else {
+    const newTask = {
+      id: Date.now(),
+      name: name,
+      course: course,
+      deadline: deadline,
+      priority: priority,
+      notes: notes,
+      done: false
+    };
+
+    tasks.push(newTask);
+
+    alert("Tugas berhasil ditambahkan!");
+  }
 
   saveTasks();
   renderTasks();
 
+  editingTaskId = null;
+
   taskForm.reset();
   taskForm.classList.add("hidden");
 
-  alert("Tugas berhasil ditambahkan!");
+  formTitle.textContent = "Tambah Tugas Baru";
+  submitTaskBtn.textContent = "Simpan Tugas";
 });
 
 // FITUR PENCARIAN
+
 searchInput.addEventListener("input", renderTasks);
 
-// JALANKAN SAAT WEBSITE DIBUKA
-showDate();
-renderTasks();
+// DARK MODE
 
-// Dark Mode Theme
 const themeToggle = document.getElementById("themeToggle");
 
-// Mengambil tema yang tersimpan
 const savedTheme = localStorage.getItem("taskCampusTheme");
 
-// Mengatur tema saat website dibuka
 if (savedTheme === "dark") {
-    document.body.classList.add("dark-mode");
-    themeToggle.textContent = "☀️";
+  document.body.classList.add("dark-mode");
+  themeToggle.textContent = "☀️";
 } else {
-    document.body.classList.remove("dark-mode");
-    themeToggle.textContent = "🌙";
+  document.body.classList.remove("dark-mode");
+  themeToggle.textContent = "🌙";
 }
 
-// Mengganti tema ketika tombol diklik
 themeToggle.addEventListener("click", function () {
+  document.body.classList.toggle("dark-mode");
 
-    document.body.classList.toggle("dark-mode");
-
-    if (document.body.classList.contains("dark-mode")) {
-        themeToggle.textContent = "☀️";
-        localStorage.setItem("taskCampusTheme", "dark");
-    } else {
-        themeToggle.textContent = "🌙";
-        localStorage.setItem("taskCampusTheme", "light");
-    }
-
+  if (document.body.classList.contains("dark-mode")) {
+    themeToggle.textContent = "☀️";
+    localStorage.setItem("taskCampusTheme", "dark");
+  } else {
+    themeToggle.textContent = "🌙";
+    localStorage.setItem("taskCampusTheme", "light");
+  }
 });
+
+showDate();
+renderTasks();

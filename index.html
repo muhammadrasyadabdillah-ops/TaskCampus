@@ -131,32 +131,38 @@
           </div>
 
           <!-- Form tambah tugas -->
-          <form id="taskForm" class="task-form hidden">
+           <form id="taskForm" class="task-form hidden">
+            
+            <h3 id="formTitle">Tambah Tugas Baru</h3>
 
-            <h3>Tambah Tugas Baru</h3>
+            <label for="taskName">Nama Tugas</label>
+            <input type="text" id="taskName" placeholder="contoh: Membuat makalah / merangkum" required>
 
-            <label for="taskName">Nama tugas</label>
-            <input type="text" id="taskName"
-              placeholder="Contoh: Membuat makalah" required>
-
-            <label for="courseName">Mata kuliah</label>
-            <input type="text" id="courseName"
-              placeholder="Contoh: Pemrograman Web" required>
+            <label for="courseName">Mata Kuliah</label>
+            <input type="text" id="courseName" placeholder="contoh: Pemrogaman Web" required>
 
             <label for="taskDeadline">Deadline</label>
             <input type="date" id="taskDeadline" required>
 
-            <div class="form-actions">
-              <button type="button" class="cancel-button"
-                id="cancelBtn">Batal</button>
+            <label for="taskPriority">Prioritas tugas</label>
+            <select  id="taskPriority" required>
+              <option value="high">Tinggi</option>
+              <option value="medium" selected>Sedang</option>
+              <option value="low">Rendah</option>
+            </select>
 
-              <button type="submit" class="add-button">
+            <label for="taskNotes">Catatan Tugas</label>
+            <textarea  id="taskNotes" rows="3" placeholder="Tambahkan detail atau catatan tugas..."></textarea>
+
+            <div class="form-actions">
+              <button type="button" class="cancel-button" id="cancelBtn">Batal</button>
+
+              <button type="submit" class="add-button" id="submitTaskBtn">
                 Simpan Tugas
               </button>
             </div>
 
-          </form>
-
+           </form>
           <!-- Pencarian -->
           <div class="task-toolbar">
             <h3>Tugas Terbaru</h3>
