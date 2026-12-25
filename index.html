@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2864e8">
+  <title>TaskCampus - Manajemen Tugas Kuliah</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">T</div>
+      <h2>TaskCampus</h2>
+      <button class="close-menu" id="closeMenuBtn" aria-label="Tutup menu">×</button>
+    </div>
+    <p class="menu-label">MENU UTAMA</p>
+    <nav>
+      <a href="#dashboard" class="nav-link active" data-section="dashboard"><span>▦</span> Dashboard</a>
+      <a href="#daftar-tugas" class="nav-link" data-section="daftar-tugas"><span>✓</span> Tugas Saya</a>
+      <a href="#kalender" class="nav-link" data-section="kalender"><span>▦</span> Kalender</a>
+      <a href="#jadwal" class="nav-link" data-section="jadwal"><span>◷</span> Jadwal Kuliah</a>
+      <a href="#notifikasi" class="nav-link" data-section="notifikasi"><span>♢</span> Notifikasi <b class="nav-count hidden" id="navNotificationCount">0</b></a>
+      <a href="#pengaturan" class="nav-link" data-section="pengaturan"><span>⚙</span> Pengaturan</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="help-box">
+        <div class="help-icon">✦</div>
+        <strong>Belajar lebih teratur</strong>
+        <p>Atur tugas, deadline, dan jadwal kuliahmu dalam satu tempat.</p>
+      </div>
+      <div class="sidebar-footer">TaskCampus © 2026</div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle" aria-label="Buka menu" aria-expanded="false"><span></span><span></span><span></span></button>
+        <div>
+          <p class="greeting">STUDENT WORKSPACE</p>
+          <h1 id="pageHeading">Dashboard</h1>
+          <p class="subtitle" id="pageSubtitle">Pantau semua aktivitas akademikmu.</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="topbar-date" id="todayText"></span>
+        <button class="theme-toggle" id="themeToggle" aria-label="Ganti tema" title="Ganti tema">🌙</button>
+      </div>
+    </header>
+
+    <section id="dashboard" class="page-section">
+      <div class="welcome-card">
+        <div><p class="welcome-kicker">SELAMAT DATANG DI TASKCAMPUS</p><h2>Rencanakan. Kerjakan. Selesaikan.</h2><p>Kelola tugas kuliahmu agar tidak ada deadline yang terlewat.</p></div>
+        <div class="welcome-symbol">✦</div>
+      </div>
+      <div class="stats">
+        <article class="stat-card"><div class="stat-top"><span>Total Tugas</span><span class="stat-icon blue">▤</span></div><h2 id="totalTasks">0</h2><p>Semua tugas yang tercatat</p></article>
+        <article class="stat-card"><div class="stat-top"><span>Belum Selesai</span><span class="stat-icon orange">◷</span></div><h2 id="pendingTasks">0</h2><p>Tugas yang perlu dikerjakan</p></article>
+        <article class="stat-card"><div class="stat-top"><span>Selesai</span><span class="stat-icon green">✓</span></div><h2 id="completedTasks">0</h2><p>Tugas yang sudah dituntaskan</p></article>
+      </div>
+      <div class="dashboard-grid">
+        <article class="panel progress-panel">
+          <div class="section-heading"><div><h2>Progres Tugas</h2><p>Ringkasan penyelesaian tugasmu.</p></div></div>
+          <div class="progress-summary"><strong id="progressPercent">0%</strong><span id="progressText">Belum ada tugas</span></div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-legend"><span><i class="dot blue-dot"></i> Total tugas</span><span><i class="dot green-dot"></i> Selesai</span></div>
+        </article>
+        <article class="panel upcoming-panel">
+          <div class="section-heading"><div><h2>Deadline Terdekat</h2><p>Prioritaskan tugas berikut ini.</p></div><button class="text-button" data-go="daftar-tugas">Lihat semua</button></div>
+          <div id="upcomingTasks" class="upcoming-list"><p class="empty-message">Belum ada deadline.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="daftar-tugas" class="page-section hidden">
+      <div class="panel task-panel">
+        <div class="section-heading">
+          <div><h2>Daftar Tugas</h2><p>Tambah, edit, cari, dan pantau seluruh tugas kuliahmu.</p></div>
+          <button class="add-button" id="showFormBtn">＋ Tambah Tugas</button>
+        </div>
+        <form id="taskForm" class="task-form hidden">
+          <h3 id="formTitle">Tambah Tugas Baru</h3>
+          <div class="form-grid">
+            <div><label for="taskName">Nama Tugas</label><input type="text" id="taskName" maxlength="100" placeholder="Contoh: Makalah Algoritma" required></div>
+            <div><label for="courseName">Mata Kuliah</label><input type="text" id="courseName" maxlength="80" placeholder="Contoh: Algoritma dan Pemrograman" required></div>
+            <div><label for="taskDeadline">Deadline</label><input type="date" id="taskDeadline" required></div>
+            <div><label for="taskPriority">Prioritas</label><select id="taskPriority"><option value="high">Tinggi</option><option value="medium" selected>Sedang</option><option value="low">Rendah</option></select></div>
+          </div>
+          <label for="taskNotes">Catatan (opsional)</label><textarea id="taskNotes" rows="3" maxlength="500" placeholder="Tambahkan detail tugas..."></textarea>
+          <div class="form-actions"><button type="button" class="cancel-button" id="cancelBtn">Batal</button><button type="submit" class="add-button" id="submitTaskBtn">Simpan Tugas</button></div>
+        </form>
+        <div class="task-toolbar">
+          <input type="search" id="searchInput" placeholder="Cari nama tugas, mata kuliah, catatan..." aria-label="Cari tugas">
+          <select id="statusFilter" aria-label="Filter status"><option value="all">Semua status</option><option value="pending">Belum selesai</option><option value="done">Selesai</option><option value="overdue">Terlambat</option></select>
+          <select id="priorityFilter" aria-label="Filter prioritas"><option value="all">Semua prioritas</option><option value="high">Prioritas tinggi</option><option value="medium">Prioritas sedang</option><option value="low">Prioritas rendah</option></select>
+          <select id="sortTasks" aria-label="Urutkan tugas"><option value="deadline">Deadline terdekat</option><option value="priority">Prioritas tertinggi</option><option value="newest">Terbaru ditambahkan</option><option value="oldest">Terlama ditambahkan</option></select>
+        </div>
+        <div id="taskList" class="task-list"></div>
+      </div>
+    </section>
+
+    <section id="kalender" class="page-section hidden">
+      <div class="panel calendar-panel">
+        <div class="section-heading"><div><h2>Kalender Akademik</h2><p>Lihat deadline tugas berdasarkan tanggal.</p></div><button class="secondary-button" id="calendarTodayBtn">Hari ini</button></div>
+        <div class="calendar-controls"><button id="prevMonth" class="icon-button" aria-label="Bulan sebelumnya">‹</button><h3 id="calendarTitle"></h3><button id="nextMonth" class="icon-button" aria-label="Bulan berikutnya">›</button></div>
+        <div class="calendar-weekdays"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+        <div class="calendar-legend"><span><i class="dot blue-dot"></i> Ada deadline</span><span><i class="dot today-dot"></i> Hari ini</span></div>
+        <div class="selected-date-panel"><h3 id="selectedDateTitle">Tugas pada tanggal terpilih</h3><div id="selectedDateTasks"><p class="empty-message">Pilih tanggal pada kalender.</p></div></div>
+      </div>
+    </section>
+
+    <section id="jadwal" class="page-section hidden">
+      <div class="panel">
+        <div class="section-heading"><div><h2>Jadwal Kuliah</h2><p>Catat jadwal perkuliahan mingguanmu.</p></div><button class="add-button" id="showScheduleFormBtn">＋ Tambah Jadwal</button></div>
+        <form id="scheduleForm" class="task-form hidden">
+          <h3 id="scheduleFormTitle">Tambah Jadwal Kuliah</h3>
+          <div class="form-grid">
+            <div><label for="scheduleCourse">Nama Mata Kuliah</label><input id="scheduleCourse" maxlength="80" required placeholder="Contoh: Logika Informatika"></div>
+            <div><label for="scheduleDay">Hari</label><select id="scheduleDay"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option><option>Minggu</option></select></div>
+            <div><label for="scheduleStart">Jam Mulai</label><input id="scheduleStart" type="time" required></div>
+            <div><label for="scheduleEnd">Jam Selesai</label><input id="scheduleEnd" type="time" required></div>
+            <div><label for="scheduleRoom">Ruangan (opsional)</label><input id="scheduleRoom" maxlength="50" placeholder="Contoh:  A-203"></div>
+            <div><label for="scheduleLecturer">Dosen (opsional)</label><input id="scheduleLecturer" maxlength="80" placeholder="Nama dosen"></div>
+          </div>
+          <div class="form-actions"><button type="button" class="cancel-button" id="cancelScheduleBtn">Batal</button><button type="submit" class="add-button" id="saveScheduleBtn">Simpan Jadwal</button></div>
+        </form>
+        <div id="scheduleList" class="schedule-list"></div>
+      </div>
+    </section>
+
+    <section id="notifikasi" class="page-section hidden">
+      <div class="panel">
+        <div class="section-heading"><div><h2>Pusat Notifikasi</h2><p>Pengingat deadline dan tugas yang sudah terlambat.</p></div><button class="secondary-button" id="refreshNotificationsBtn">Perbarui</button></div>
+        <div class="notice-info">Pengingat di dalam aplikasi diperbarui saat TaskCampus dibuka. Notifikasi browser hanya dapat muncul jika izin diberikan dan halaman sedang terbuka.</div>
+        <div id="notificationList" class="notification-list"></div>
+        <button class="text-button" id="requestNotificationBtn">Aktifkan notifikasi browser</button>
+      </div>
+    </section>
+
+    <section id="pengaturan" class="page-section hidden">
+      <div class="panel settings-panel">
+        <div class="section-heading"><div><h2>Pengaturan</h2><p>Atur preferensi dan kelola data TaskCampus.</p></div></div>
+        <div class="setting-row"><div><strong>Tema tampilan</strong><p>Gunakan mode terang atau gelap.</p></div><button id="settingsThemeBtn" class="secondary-button">Ganti tema</button></div>
+        <div class="setting-row"><div><strong>Backup data</strong><p>Unduh semua tugas dan jadwal sebagai file JSON.</p></div><button id="exportBtn" class="secondary-button">Ekspor data</button></div>
+        <div class="setting-row"><div><strong>Pulihkan data</strong><p>Impor file backup TaskCampus dari perangkat ini atau perangkat lain.</p></div><label class="file-button">Pilih file JSON<input type="file" id="importFile" accept=".json,application/json" hidden></label></div>
+        <div class="setting-row danger-zone"><div><strong>Hapus seluruh data</strong><p>Hapus semua tugas dan jadwal yang tersimpan di browser ini.</p></div><button id="clearDataBtn" class="danger-button">Hapus data</button></div>
+        <p class="storage-note">Data disimpan di browser menggunakan localStorage. Data tidak otomatis tersinkron ke perangkat lain.</p>
+      </div>
+    </section>
+
+    <footer class="main-footer">TaskCampus — Teman produktif untuk perjalanan kuliahmu.</footer>
+  </main>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
